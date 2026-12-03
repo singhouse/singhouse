@@ -240,7 +240,6 @@
       <div class="lib-table" role="grid" :aria-labelledby="titleTextId">
         <!-- Sortable header; separators between columns drag their widths. -->
         <div v-if="!compact" ref="headEl" class="lib-head" role="row" :style="gridStyle">
-          <span class="lib-cell lib-cell--dot" role="columnheader"><span class="sr-only">Status</span></span>
           <button
             v-for="(col, i) in visibleColumns"
             :key="col.key"
@@ -284,6 +283,7 @@
             :class="{
               'song-item--compact': compact,
               'song-item--active': store.currentSong?.id === song.id,
+              'song-item--failed': song.status === 'failed',
               'song-item--disabled': song.status !== 'ready',
               'song-item--draggable': song.status === 'ready'
             }"
@@ -293,12 +293,10 @@
             @focusin="activeRowId = song.id"
             @keydown="onRowKeydown($event, song)"
           >
-            <div class="lib-cell lib-cell--dot" role="gridcell">
-              <span class="song-item__dot" :class="`dot--${song.status}`" />
-            </div>
-
             <div v-if="compact || isVisible('title')" class="lib-cell lib-cell--title" role="gridcell">
-              <p class="song-item__title">
+              <!-- One line: the now-playing marker leads, the title truncates,
+                   and the marks after it stay visible past the ellipsis. -->
+              <p class="song-item__name">
                 <template v-if="store.currentSong?.id === song.id">
                   <svg
                     class="song-item__playing"
@@ -307,6 +305,14 @@
                   ><polygon points="5,3 19,12 5,21"/></svg>
                   <span class="sr-only">Now playing: </span>
                 </template>
+                <!-- Failed songs carry no other marker when the Status column
+                     is off and the row is not compact (compact rows show a
+                     Failed badge), so name it here in words, not colour alone. -->
+                <span
+                  v-if="song.status === 'failed' && !compact && !isVisible('status')"
+                  class="song-item__failed"
+                >Failed<span class="sr-only">: </span></span>
+                <span class="song-item__title">{{ song.title || song.filename || 'Unknown Title' }}</span>
                 <!-- Songs that came in with their own karaoke video play a
                      picture on the projector instead of the canvas lyrics.
                      Marked inline with the title so it survives whatever
@@ -320,7 +326,7 @@
                 ><title>Has video</title>
                   <rect x="2" y="4" width="20" height="16" rx="2"/>
                   <path d="M7 4v16M17 4v16M2 12h20"/>
-                </svg>{{ song.title || song.filename || 'Unknown Title' }}
+                </svg>
                 <!-- A job the host started from Song tools. Rides with the
                      title, not the row menu: the whole reason to show it here
                      is that the panel may be closed or pointed at a different
@@ -339,11 +345,11 @@
               <!-- Ingest progress rides under the title so it stays visible
                    no matter which columns the host has switched off. -->
               <p
-                v-if="song.status === 'processing' && song.phase"
+                v-if="song.status === 'processing'"
                 class="song-item__sub"
                 :title="statusLineText(song)"
               >
-                <span class="song-item__phase">{{ phaseLabel(song.phase) }}</span>
+                <span class="song-item__phase">{{ song.phase ? phaseLabel(song.phase) : 'Processing' }}</span>
                 <span v-if="song.progress != null" class="song-item__phase-pct">
                   · {{ song.progress }}%
                 </span>
@@ -787,14 +793,13 @@ function colTrack(col) {
 }
 
 const MORE_TRACK = 28
-const DOT_TRACK = 14
 const GRID_GAP = 8            // .song-item gap: 0.5rem
-const ROW_CHROME = 22         // row padding (2 × 0.6rem) + 1px borders
+const ROW_CHROME = 16         // row padding (2 × 0.5rem); rows have no side borders
 const SCROLLBAR = 8           // the vertical scrollbar (6px webkit, thin in Firefox)
 
 const gridStyle = computed(() => ({
   gridTemplateColumns: [
-    `${DOT_TRACK}px`, ...visibleColumns.value.map(colTrack), `${MORE_TRACK}px`,
+    ...visibleColumns.value.map(colTrack), `${MORE_TRACK}px`,
   ].join(' '),
 }))
 
@@ -803,7 +808,7 @@ function colFitPx(col) { return colPx(col) ?? col.min }
 const columnsFitWidth = computed(() => {
   const cols = visibleColumns.value
   const tracks = cols.reduce((sum, c) => sum + colFitPx(c), 0)
-  return ROW_CHROME + SCROLLBAR + DOT_TRACK + tracks + MORE_TRACK + GRID_GAP * (cols.length + 1)
+  return ROW_CHROME + SCROLLBAR + tracks + MORE_TRACK + GRID_GAP * cols.length
 })
 
 // The widest `col` can be while the columns still fit the measured list.
@@ -1078,7 +1083,7 @@ function staleMinutes(song) {
 // The status line truncates at narrow widths and the age is its last part,
 // so the whole line also rides on its title.
 function statusLineText(song) {
-  let text = phaseLabel(song.phase)
+  let text = song.phase ? phaseLabel(song.phase) : 'Processing'
   if (song.progress != null) text += ` · ${song.progress}%`
   else if (song.message) text += ` · ${song.message}`
   const mins = staleMinutes(song)
@@ -1221,10 +1226,10 @@ function onDragStart(ev, song) {
 .song-list { display: flex; flex-direction: column; height: 100%; overflow: hidden; container: lib / inline-size; }
 .song-list--col-resizing { cursor: col-resize; user-select: none; }
 .song-list--col-resizing * { cursor: col-resize !important; }
-.song-list__header { flex-shrink: 0; padding: 0 0 0.5rem; }
+.song-list__header { flex-shrink: 0; padding: 0 0 0.35rem; }
 .song-list__bar {
   display: flex; align-items: center; gap: 0.4rem;
-  margin-bottom: 0.5rem; min-height: 36px;
+  margin-bottom: 0.35rem; min-height: 32px;
 }
 .song-list__title {
   display: flex; align-items: center; gap: 0.45rem; min-width: 0;
@@ -1287,7 +1292,7 @@ function onDragStart(ev, song) {
 
 /* ── Songs | Artists ────────────────────────────────────────────────────── */
 .lib-modes {
-  display: flex; gap: 2px; padding: 2px; margin-bottom: 0.4rem;
+  display: flex; gap: 2px; padding: 2px; margin-bottom: 0.3rem;
   background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08);
   border-radius: 0.4rem;
 }
@@ -1380,15 +1385,20 @@ function onDragStart(ev, song) {
 }
 
 /* ── Artists ────────────────────────────────────────────────────────────── */
-.artist-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.25rem; }
+.artist-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0; }
+/* Flat rows split by a hairline, matching the songs table. The min-height is
+   a song row's: its 28px ⋯ button plus padding and hairline, which artist
+   rows don't have. */
 .artist-row {
   width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto 12px;
-  align-items: center; gap: 0.5rem; padding: 0.5rem 0.6rem;
-  background: rgba(255,255,255,0.03); border: 1px solid transparent; border-radius: 0.5rem;
+  align-items: center; gap: 0.5rem; padding: 0.15rem 0.5rem;
+  min-height: calc(28px + 0.3rem + 1px);
+  background: transparent; border: 0; border-bottom: 1px solid rgba(255,255,255,0.07); border-radius: 0;
   color: inherit; font: inherit; text-align: left; cursor: pointer;
   transition: background 0.18s, border-color 0.18s;
 }
-.artist-row:hover { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.08); }
+.artist-list li:nth-child(even) { background: rgba(255,255,255,0.09); }
+.artist-row:hover { background: rgba(255,255,255,0.14); border-color: rgba(255,255,255,0.08); }
 .artist-row:focus-visible { outline: 2px solid var(--brand-cream, #f7e7c8); outline-offset: 1px; }
 .artist-row__name {
   font-size: 0.82rem; font-weight: 600; color: var(--text-primary); letter-spacing: -0.015em;
@@ -1413,7 +1423,7 @@ function onDragStart(ev, song) {
 /* Never sideways: the layout switches to compact rows rather than letting
    the chosen columns out-run the panel. */
 .song-list__body { flex: 1; overflow-y: auto; overflow-x: hidden; position: relative; scrollbar-width: thin; }
-.lib-table { display: flex; flex-direction: column; gap: 0.25rem; }
+.lib-table { display: flex; flex-direction: column; gap: 0; }
 .song-list__empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.75rem; color: rgba(255,255,255,0.25); font-size: 0.875rem; text-align: center; padding: 2rem; }
 .song-skeleton { height: 44px; border-radius: 0.5rem; background: rgba(255,255,255,0.04); }
 
@@ -1421,13 +1431,12 @@ function onDragStart(ev, song) {
 .lib-head {
   display: grid; align-items: center; gap: 0.5rem;
   position: sticky; top: 0; z-index: 5;
-  padding: 0.2rem 0.6rem 0.3rem;
+  padding: 0.15rem 0.5rem 0.2rem;
   background: var(--bg-app, #0d0f14);
-  /* Rows carry a 1px transparent border; without a matching one here the
-     header's grid tracks sit 1px off the rows' — visible on the
-     right-aligned Time/Added columns. */
-  border: 1px solid transparent;
-  border-bottom-color: rgba(255,255,255,0.07);
+  /* Rows have no side borders; neither does the header, so the two sets
+     of grid tracks line up on the right-aligned Time/Added columns. */
+  border: 0;
+  border-bottom: 1px solid rgba(255,255,255,0.07);
 }
 .lib-th {
   display: flex; align-items: center; gap: 0.2rem; min-width: 0;
@@ -1455,14 +1464,19 @@ function onDragStart(ev, song) {
 .lib-th--duration, .lib-th--added { justify-content: flex-end; text-align: right; }
 
 /* ── Rows ───────────────────────────────────────────────────────────────── */
+/* Flat rows split by a hairline, with zebra stripes for tracking a row
+   across the panel. */
 .song-item {
   display: grid; align-items: center; gap: 0.5rem;
-  padding: 0.4rem 0.6rem; border-radius: 0.5rem; cursor: pointer;
-  border: 1px solid transparent; transition: background 0.18s, border-color 0.18s;
-  background: rgba(255,255,255,0.03); position: relative;
+  padding: 0.15rem 0.5rem; border-radius: 0; cursor: pointer;
+  border: 0; border-bottom: 1px solid rgba(255,255,255,0.07);
+  transition: background 0.18s, border-color 0.18s;
+  background: transparent; position: relative;
 }
-.song-item:hover:not(.song-item--disabled),
-.song-item:focus-within:not(.song-item--disabled) { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.08); }
+.song-item:nth-child(even of .song-item:not(.list-leave-active)):not(.song-item--active) { background: rgba(255,255,255,0.09); }
+/* Hover and keyboard focus stay visible on striped rows too. */
+.song-item.song-item:hover:not(.song-item--disabled):not(.song-item--active),
+.song-item.song-item:focus-within:not(.song-item--disabled):not(.song-item--active) { background: rgba(255,255,255,0.14); }
 .song-item--active { background: var(--c-primary-bg); border-color: var(--c-primary-border); }
 .song-item--active .song-item__title { color: var(--c-primary); }
 .song-item--disabled { cursor: default; }
@@ -1476,41 +1490,47 @@ function onDragStart(ev, song) {
 
 .lib-cell { min-width: 0; display: flex; align-items: center; }
 .lib-cell--title { flex-direction: column; align-items: flex-start; gap: 0.05rem; }
-.lib-cell--dot { justify-content: center; }
 .lib-cell--duration, .lib-cell--added { justify-content: flex-end; }
 .lib-cell--status { justify-content: flex-start; overflow: hidden; }
 .lib-cell--more { justify-content: flex-end; }
 
-.song-item__dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
-.dot--ready { background: var(--c-success); box-shadow: 0 0 6px rgba(242, 207, 122,0.6); }
-.dot--processing { background: var(--c-warning); animation: pulse 1.5s ease-in-out infinite; }
-.dot--failed { background: var(--c-error); }
-.dot--uploading { background: var(--c-info); }
-
 /* Title and artist run slightly smaller and tighter so more of each fits at
    realistic panel widths. */
-.song-item__title,
+.song-item__name,
 .song-item__artist,
 .song-item__line2 { letter-spacing: -0.015em; }
-.song-item__title { width: 100%; margin: 0; font-size: 0.82rem; font-weight: 600; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.song-item__playing { vertical-align: -1px; margin-right: 0.3rem; }
+/* A flex line, so the marks keep their own size and the title alone takes
+   the ellipsis. (Being flex items also keeps the base reset's block display
+   on SVGs from putting the marks on lines of their own.) */
+.song-item__name {
+  display: flex; align-items: center; width: 100%; min-width: 0; margin: 0;
+  font-size: 0.82rem; font-weight: 600; color: var(--text-primary); white-space: nowrap;
+}
+.song-item__title { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.song-item__playing { flex: none; margin-right: 0.3rem; }
 .song-item__video-mark {
-  flex-shrink: 0;
-  vertical-align: -1px;
-  margin-right: 0.3rem;
+  flex: none;
+  margin-left: 0.3rem;
   color: var(--text-muted);
+}
+.song-item--failed .song-item__title { color: var(--c-error); }
+.song-item__failed {
+  flex: none; margin-right: 0.35rem; padding: 0 0.25rem;
+  font-size: 0.6rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+  color: var(--c-error); border: 1px solid var(--c-error-border); border-radius: 0.25rem;
 }
 .song-item--active .song-item__video-mark { color: var(--c-primary); }
 .song-item__sub { width: 100%; margin: 0; font-size: 0.7rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.song-item__artist { font-size: 0.76rem; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.song-item__phase { color: var(--c-warning); font-weight: 500; }
+/* Artist and times read in the title's white, without its weight. */
+.song-item__artist { font-size: 0.76rem; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.song-item__phase { color: var(--c-success); font-weight: 500; }
 .song-item__phase-pct { color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .song-item__phase-msg { color: var(--text-muted); }
-.song-item__duration, .song-item__added { font-size: 0.75rem; font-variant-numeric: tabular-nums; color: var(--text-muted); white-space: nowrap; }
+.song-item__duration, .song-item__added { font-size: 0.75rem; font-variant-numeric: tabular-nums; color: var(--text-primary); white-space: nowrap; }
 .song-item__status-ok { font-size: 0.72rem; color: var(--c-success); opacity: 0.75; }
 
 /* ── Compact two-line row ───────────────────────────────────────────────── */
-.song-item--compact { grid-template-columns: 14px minmax(0, 1fr) auto 28px; padding: 0.4rem 0.35rem 0.4rem 0.6rem; }
+.song-item--compact { grid-template-columns: minmax(0, 1fr) auto 28px; padding: 0.4rem 0.35rem 0.4rem 0.6rem; }
 .song-item__line2 { width: 100%; margin: 0; font-size: 0.75rem; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .song-item__meta { display: flex; align-items: center; justify-content: flex-end; }
 /* The time drops out before the title is squeezed. */
@@ -1553,5 +1573,4 @@ function onDragStart(ev, song) {
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
 
-@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
 </style>

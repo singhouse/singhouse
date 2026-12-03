@@ -1294,13 +1294,13 @@ async function checkApiHealth() {
 .nav-icon:hover { background: rgba(255,255,255,0.07); }
 .nav-icon--active { background: var(--c-primary-bg); border-color: var(--c-primary-border); }
 
-.sidebar__content { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 0.75rem; }
+.sidebar__content { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 0.5rem; }
 
 .connection-status { display: flex; align-items: center; gap: 0.4rem; font-size: 0.78rem; color: rgba(255,255,255,0.4); }
 .connection-dot   { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.25); }
-.connection-status--online .connection-dot { background: var(--c-success); box-shadow: 0 0 6px rgba(242, 207, 122,0.7); }
+.connection-status--online .connection-dot { background: var(--c-success); box-shadow: 0 0 6px rgba(106, 174, 209,0.7); }
 .connection-status--offline .connection-dot { background: var(--c-error); }
-.connection-status--online  { color: rgba(242, 207, 122,0.85); }
+.connection-status--online  { color: rgba(106, 174, 209,0.85); }
 .connection-status--offline { color: rgba(251, 127, 92,0.85); }
 
 /* Host settings dropdowns (backdrop visualizer + its audio source), in the
@@ -1420,38 +1420,38 @@ async function checkApiHealth() {
   color: #e23e57;
 }
 
-/* Songless-pick notice: amber = "needs your attention", distinct from the
-   blue action accents and the red offline state. Normal flow (flex-shrink: 0)
+/* Songless-pick notice, in the shared accent blue and distinct from the red
+   offline state. Normal flow (flex-shrink: 0)
    so it only ever costs its own height, never overlays the lyrics. */
 .pick-notice {
   flex-shrink: 0;
   display: flex; align-items: center; gap: 0.5rem;
   padding: 0.35rem 0.5rem 0.35rem 0.75rem;
-  background: rgba(251,191,36,0.09);
-  border-bottom: 1px solid rgba(251,191,36,0.3);
-  color: rgba(255,236,196,0.85);
+  background: rgba(106,174,209,0.09);
+  border-bottom: 1px solid rgba(106,174,209,0.3);
+  color: rgba(214,238,248,0.85);
   font-size: 0.8rem; line-height: 1.35;
 }
 .pick-notice__icon { flex-shrink: 0; font-size: 0.9rem; }
 .pick-notice__text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.pick-notice__text strong { color: #fbbf24; font-weight: 700; }
+.pick-notice__text strong { color: var(--c-success); font-weight: 700; }
 .pick-notice__dismiss {
   flex-shrink: 0;
   width: 36px; height: 36px;
   display: inline-flex; align-items: center; justify-content: center;
   background: none; border: 1px solid transparent; border-radius: 0.4rem;
-  color: rgba(255,236,196,0.55);
+  color: rgba(214,238,248,0.55);
   font-family: inherit; font-size: 0.85rem; line-height: 1;
   cursor: pointer; transition: all 0.15s;
   /* Keeps the touch target 36px while the banner reads as a slim strip. */
   margin: -0.25rem 0;
 }
 .pick-notice__dismiss:hover {
-  background: rgba(251,191,36,0.15);
-  color: #fbbf24;
+  background: rgba(106,174,209,0.15);
+  color: var(--c-success);
 }
 .pick-notice__dismiss:focus-visible {
-  outline: 2px solid #fbbf24;
+  outline: 2px solid var(--c-success);
   outline-offset: 1px;
 }
 
@@ -1495,7 +1495,7 @@ async function checkApiHealth() {
   flex: 1 1 0;
   min-height: 0;
   overflow-y: auto; overflow-x: hidden;
-  padding: 0.5rem;
+  padding: 0.35rem;
   background: rgba(0,0,0,0.25);
   border-top: 1px solid rgba(255,255,255,0.04);
 }

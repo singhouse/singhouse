@@ -35,9 +35,9 @@ defineProps({
   border: 1px solid var(--c-success-border);
 }
 .ui-badge--processing {
-  background: var(--c-warning-bg);
-  color: var(--c-warning);
-  border: 1px solid var(--c-warning-border);
+  background: var(--c-success-bg);
+  color: var(--c-success);
+  border: 1px solid var(--c-success-border);
 }
 .ui-badge--failed {
   background: var(--c-error-bg);

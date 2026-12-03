@@ -179,7 +179,7 @@
           </svg>
           <!-- Check for done -->
           <svg v-else-if="upload.status === 'done'"
-            width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f2cf7a" stroke-width="2.5">
+            width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--c-success)" stroke-width="2.5">
             <path d="M20 6L9 17l-5-5"/>
           </svg>
           <!-- X for failed -->
@@ -723,8 +723,8 @@ function cancel() {
   transition: all 0.2s;
 }
 .upload-item--uploading { border-color: rgba(96, 165, 250, 0.3); }
-.upload-item--processing { border-color: rgba(251, 191, 36, 0.3); }
-.upload-item--done { border-color: rgba(242, 207, 122, 0.3); }
+.upload-item--processing { border-color: var(--c-success-border); }
+.upload-item--done { border-color: var(--c-success-border); }
 .upload-item--failed { border-color: rgba(239, 68, 68, 0.3); }
 
 .upload-item__icon {
@@ -740,7 +740,7 @@ function cancel() {
 }
 .upload-item--pending .upload-item__icon { color: #e23e57; }
 .upload-item--uploading .upload-item__icon { color: #60a5fa; }
-.upload-item--processing .upload-item__icon { color: #fbbf24; }
+.upload-item--processing .upload-item__icon { color: var(--c-success); }
 
 .upload-item__info {
   flex: 1;

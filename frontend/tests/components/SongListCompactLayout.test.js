@@ -145,14 +145,14 @@ describe('compact layout', () => {
   it('keeps the columns while the list is wide enough, or not yet measured', async () => {
     wrapper = await mountList()
     expect(wrapper.find('.lib-head').exists()).toBe(true)
-    await setListWidth(376)   // the 400px default sidebar minus its padding
+    await setListWidth(384)   // the 400px default sidebar minus its padding
     expect(wrapper.find('.lib-head').exists()).toBe(true)
     expect(wrapper.find('.song-item--compact').exists()).toBe(false)
   })
 
   it('switches to title-over-artist rows when the list is narrower than the columns need', async () => {
     wrapper = await mountList()
-    await setListWidth(276)   // the 300px minimum sidebar
+    await setListWidth(284)   // the 300px minimum sidebar
     expect(wrapper.find('.lib-head').exists()).toBe(false)
     expect(wrapper.findAll('.song-item--compact')).toHaveLength(LIBRARY.length)
 
@@ -173,16 +173,16 @@ describe('compact layout', () => {
 
   it('switches back when the panel widens again', async () => {
     wrapper = await mountList()
-    await setListWidth(276)
+    await setListWidth(284)
     expect(wrapper.find('.song-item--compact').exists()).toBe(true)
-    await setListWidth(376)
+    await setListWidth(384)
     expect(wrapper.find('.song-item--compact').exists()).toBe(false)
   })
 
   it('raises the threshold when extra columns are switched on', async () => {
     localStorage.setItem('karaoke:libraryColumns', JSON.stringify(['title', 'artist', 'duration', 'added', 'status']))
     wrapper = await mountList()
-    await setListWidth(376)
+    await setListWidth(384)
     expect(wrapper.find('.lib-head').exists()).toBe(false)
     await setListWidth(600)
     expect(wrapper.find('.lib-head').exists()).toBe(true)
@@ -190,7 +190,7 @@ describe('compact layout', () => {
 
   it('keeps the sort reachable without headers, in the filter popover', async () => {
     wrapper = await mountList()
-    await setListWidth(276)
+    await setListWidth(284)
     expect(wrapper.find('.lib-head').exists()).toBe(false)
     await wrapper.find('.filter-btn').trigger('click')
     await flushPromises()
@@ -262,7 +262,7 @@ describe('column widths', () => {
 
   it('holds the layout during a drag and clamps the column to the room the list has', async () => {
     wrapper = await mountList()
-    await setListWidth(376)
+    await setListWidth(384)
     stubHeaderWidth('artist', 80)
     await wrapper.find('.lib-th__resize[data-col="artist"]').trigger('pointerdown', { clientX: 200 })
     expect(wrapper.find('.song-list').classes()).toContain('song-list--col-resizing')
@@ -270,15 +270,15 @@ describe('column widths', () => {
     window.dispatchEvent(new MouseEvent('pointermove', { clientX: 400 }))
     await flushPromises()
     // Still columns mid-drag, and the artist stops where the columns still
-    // fit: 376 list − 276 for everything else = 100.
+    // fit: 384 list − 248 for everything else = 136.
     expect(wrapper.find('.lib-head').exists()).toBe(true)
-    expect(grid()).toContain('100px')
+    expect(grid()).toContain('136px')
     // Nothing is written until the drag ends.
     expect(localStorage.getItem('karaoke:libraryColumnWidths')).toBeNull()
 
     window.dispatchEvent(new MouseEvent('pointerup', { clientX: 400 }))
     await flushPromises()
-    expect(saved()).toEqual({ artist: 100 })
+    expect(saved()).toEqual({ artist: 136 })
     expect(wrapper.find('.lib-head').exists()).toBe(true)
     expect(wrapper.find('.song-list').classes()).not.toContain('song-list--col-resizing')
   })
@@ -286,9 +286,9 @@ describe('column widths', () => {
   it('shrinks an oversize saved width on first measure instead of forcing compact rows', async () => {
     localStorage.setItem('karaoke:libraryColumnWidths', JSON.stringify({ artist: 400 }))
     wrapper = await mountList()
-    await setListWidth(376)
+    await setListWidth(384)
     expect(wrapper.find('.lib-head').exists()).toBe(true)
-    expect(grid()).toContain('100px')
+    expect(grid()).toContain('136px')
     // The saved preference itself is left alone.
     expect(saved()).toEqual({ artist: 400 })
   })

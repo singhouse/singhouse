@@ -254,7 +254,7 @@ function formatWhen(iso) {
   font-size: 0.72rem;
   white-space: nowrap;
 }
-.history-row__status--done { color: #f2cf7a; }
+.history-row__status--done { color: var(--c-success); }
 .history-row__status--pending { color: rgba(255, 255, 255, 0.4); }
 
 .history-row__remove {
