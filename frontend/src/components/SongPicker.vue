@@ -741,7 +741,7 @@ function submitFreehand() {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.sheet__status { color: #fbbf24; font-weight: 500; }
+.sheet__status { color: var(--c-success); font-weight: 500; }
 .sheet__error { color: #fb7f5c; font-weight: 500; }
 
 .sheet__dl {
@@ -759,8 +759,8 @@ function submitFreehand() {
 }
 .sheet__dl:disabled { cursor: default; }
 .sheet__dl--done {
-  background: rgba(242, 207, 122,0.12);
-  border-color: rgba(242, 207, 122,0.35);
+  background: var(--c-success-bg);
+  border-color: var(--c-success-border);
   color: #86efac;
   opacity: 1;
 }

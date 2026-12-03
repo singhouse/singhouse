@@ -199,14 +199,14 @@ input[type="range"]::-moz-range-thumb {
   letter-spacing: 0.05em;
 }
 .badge-ready {
-  background: rgba(242, 207, 122, 0.15);
-  color: #f2cf7a;
-  border: 1px solid rgba(242, 207, 122, 0.3);
+  background: var(--c-success-bg);
+  color: var(--c-success);
+  border: 1px solid var(--c-success-border);
 }
 .badge-processing {
-  background: rgba(251, 191, 36, 0.15);
-  color: #fbbf24;
-  border: 1px solid rgba(251, 191, 36, 0.3);
+  background: var(--c-success-bg);
+  color: var(--c-success);
+  border: 1px solid var(--c-success-border);
 }
 .badge-failed {
   background: rgba(239, 68, 68, 0.15);

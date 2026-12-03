@@ -86,13 +86,14 @@ afterEach(() => {
 })
 
 describe('grid structure', () => {
-  it('names the header row\'s status and actions columns', async () => {
+  it('leads with the title column and names the actions column', async () => {
     await mountList()
     const heads = [...document.querySelectorAll('.lib-head [role="columnheader"]')]
-    expect(heads[0].textContent.trim()).toBe('Status')
+    expect(heads[0].textContent.trim()).toBe('Title')
     expect(heads[heads.length - 1].textContent.trim()).toBe('Actions')
-    expect(heads[0].querySelector('.sr-only')).not.toBeNull()
     expect(heads[heads.length - 1].querySelector('.sr-only')).not.toBeNull()
+    // No status-dot column, in the header or the rows.
+    expect(document.querySelector('.lib-cell--dot, .song-item__dot')).toBeNull()
   })
 
   it('is a grid of rows with exactly one tab stop among them', async () => {
